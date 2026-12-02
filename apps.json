@@ -1,6 +1,17 @@
 {
  "apps": [
   {
+   "nombre": "La Mosca",
+   "desc": "Una mosca viva en una ciudad. Un cerebro de 1.013 neuronas simuladas la mueve: duerme, trabaja, fuma, bebe y le pasan accidentes, sin horario. Échale comida, manotazos o lluvia. Su vida sigue aunque cierres.",
+   "href": "mosca.html",
+   "icono": "🪰",
+   "color": "#5aa8ff",
+   "cat": "explorar",
+   "img": "img/mosca.webp",
+   "sub": "mundo",
+   "tags": "mosca ciudad cerebro neuronas ia vida simulacion viva npc accidentes fumar trabajar observar mirar"
+  },
+  {
    "nombre": "Cardputer",
    "desc": "Manda fotos, vídeos y canciones a tu Cardputer (kokeOS): se convierten solos y le llegan por internet. También canciones por enlace para su Radio.",
    "href": "cardputer.html",

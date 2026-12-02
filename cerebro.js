@@ -44,6 +44,7 @@ const P = {
   floorFrac: 0.7,                     // las sinapsis no bajan de este % de su valor innato
   scaling: 0.5,                       // fuerza del escalado sinaptico
   wander: 1.1,                        // ruido de rumbo (rad/s^0.5)
+  pushPull: 0,                        // 0 = sin inhibicion cruzada (cerebro.html)
   turn: 5.0,                          // rad/s de giro con diferencia motora maxima
   shape: 0.08                     // dopamina por acercarse a la comida
 };
@@ -99,7 +100,7 @@ class Brain {
 
     // salida motora
     this.mL = 0; this.mR = 0; this._hot = 0; this.dopBase = 0; this.resets = 0; this.meanE = 0;
-    this.outL = 0; this.outR = 0;
+    this.outL = 0; this.outR = 0; this.hzL = 0; this.hzR = 0;
     this.spikesPerSec = 0; this._spk = 0;
 
     // registro de picos para el raster (anillo)
@@ -149,6 +150,11 @@ class Brain {
         if (grp >= 0) for (let k = 0; k < 12; k++) {
           const m = MS + grp * 16 + ((r() * 16) | 0);
           pre.push(i); post.push(m); w.push(wr * (0.6 + 0.8 * r())); plastic.push(pl);
+        }
+        // empuje-tirón: el mismo estímulo frena el grupo contrario (evita que las dos ruedas saturen)
+        if (grp >= 0 && P.pushPull > 0) for (let k = 0; k < 12; k++) {
+          const m = MS + (1 - grp) * 16 + ((r() * 16) | 0);
+          pre.push(i); post.push(m); w.push(-wr * P.pushPull * (0.6 + 0.8 * r())); plastic.push(0);
         }
       } else if (i < CE) {
         const isI = inh[i];
@@ -206,12 +212,16 @@ class Brain {
     for (let i = 0; i < N; i++) {
       const g = (i >= CS && i < CE) ? gain[i] : 1;
       const noise = ((rnd() + rnd() + rnd() - 1.5) * 2) * (inh[i] ? P.noiseI : P.noiseE);
-      const I = ext[i] + g * Isy[i] + noise;
+      let I = ext[i] + g * Isy[i] + noise;
+      if (I > 70) I = 70; else if (I < -70) I = -70;          // evita desbordes numericos
       Isy[i] *= dec;
+      if (Isy[i] > 120) Isy[i] = 120; else if (Isy[i] < -120) Isy[i] = -120;
       let vv = v[i], uu = u[i];
       vv += 0.5 * (0.04 * vv * vv + 5 * vv + 140 - uu + I);
       vv += 0.5 * (0.04 * vv * vv + 5 * vv + 140 - uu + I);
       uu += a[i] * (b[i] * vv - uu);
+      if (!(vv > -130)) vv = -130;                             // tambien atrapa NaN
+      if (!(uu > -80 && uu < 300)) uu = b[i] * vv;
       xtr[i] *= trd;
       flash[i] *= 0.9;
       if (vv >= 30) {
@@ -297,8 +307,27 @@ class Brain {
       }
     }
     // salida motora normalizada (0..1)
+    this.hzL = this.mL * 10 / 16; this.hzR = this.mR * 10 / 16;      // frecuencias reales (sin tope)
     this.outL = Math.min(1, this.mL * 10 / 16 / 40);
     this.outR = Math.min(1, this.mR * 10 / 16 / 40);
+  }
+
+  /* guardado compacto (1 byte por sinapsis plastica): para apps que guardan en localStorage */
+  saveCompact() {
+    const enc = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
+    const pl = this.plList, a = new Uint8Array(pl.length), g = new Uint8Array(N);
+    for (let i = 0; i < pl.length; i++) a[i] = Math.max(0, Math.min(255, Math.round(this.w[pl[i]] / 15 * 255)));
+    for (let i = 0; i < N; i++) g[i] = Math.round(Math.min(3, this.gain[i]) / 3 * 255);
+    return { seed: this.seed, t: this.t, p: enc(a), g: enc(g) };
+  }
+  loadCompact(s) {
+    if (!s || s.seed !== this.seed || !s.p) return false;
+    const dec = (str) => { const bin = atob(str), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+    const a = dec(s.p), g = dec(s.g), pl = this.plList;
+    if (a.length !== pl.length || g.length !== N) return false;
+    for (let i = 0; i < pl.length; i++) this.w[pl[i]] = a[i] / 255 * 15;
+    for (let i = 0; i < N; i++) this.gain[i] = Math.max(0.1, g[i] / 255 * 3);
+    this.t = s.t || 0; return true;
   }
 
   /* serializacion (la topologia se regenera con la semilla) */

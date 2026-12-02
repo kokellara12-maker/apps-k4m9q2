@@ -1,12 +1,13 @@
 // Mis Apps: modo offline.
 // Cambia el número de versión si quieres forzar una recarga completa.
-const CORE = 'mis-juegos-core-v245';
+const CORE = 'mis-juegos-core-v246';
 const RUN = 'mis-juegos-run-v3';
 const HEAVY_CACHE = 'mis-juegos-heavy-v1';
 const PRECACHE = [
   './',
   './index.html','./mute.js','./progress.js',
   './apps.json',
+  './mosca.html','./mosca.js','./cerebro.js','./img/mosca.webp',
   './contrasenas.html',
   './cardputer.html','./img/cardputer.webp',
   './carreras3d.html','./pengu.html','./slideice.html','./ninja.html','./colorrush.html','./planets.html','./survivors.html','./lasthill.html','./gravityflip.html','./orbit.html','./basket.html','./driftking.html','./royale.html','./driftrunner.html','./vozreversa.html','./impostor.html','./cubecraft.html','./blockblast.html','./growgarden.html','./stealbrainrot.html','./bunker.html','./lab.html','./casa.html','./vecina.html','./cuarto.html','./noche.html','./hermana.html','./benalmadena.html','./musica.html','./skate.html','./img/skate.webp',
