@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['ios-fidget/**','fidget.html']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -13,3 +15,9 @@ jobs:
         with:
           name: Fidget-ipa
           path: build/Fidget.ipa
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fidget-ios --yes --cleanup-tag 2>/dev/null || true
+          gh release create fidget-ios build/Fidget.ipa --title "Fidget para iPhone" --notes "Instalar con Sideloadly o AltStore."
