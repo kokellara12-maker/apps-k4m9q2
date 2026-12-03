@@ -2,14 +2,14 @@
  "apps": [
   {
    "nombre": "La Mosca",
-   "desc": "Una mosca viva en una ciudad. Un cerebro de 1.013 neuronas simuladas la mueve: duerme, trabaja, fuma, bebe y le pasan accidentes, sin horario. Échale comida, manotazos o lluvia. Su vida sigue aunque cierres.",
+   "desc": "Una mosca viva en una ciudad 3D con día y noche, lluvia y coches. Un cerebro de 1.013 neuronas simuladas la mueve: duerme, trabaja, fuma, bebe y le pasan accidentes, sin horario. Échale comida, manotazos o lluvia. Su vida sigue aunque cierres.",
    "href": "mosca.html",
    "icono": "🪰",
    "color": "#5aa8ff",
    "cat": "explorar",
    "img": "img/mosca.webp",
    "sub": "mundo",
-   "tags": "mosca ciudad cerebro neuronas ia vida simulacion viva npc accidentes fumar trabajar observar mirar"
+   "tags": "mosca ciudad cerebro neuronas ia vida simulacion viva npc accidentes fumar trabajar observar mirar 3d"
   },
   {
    "nombre": "Cardputer",

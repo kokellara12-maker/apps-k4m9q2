@@ -129,7 +129,7 @@ class Life {
     this.seed = seed || 5;
     this.rnd = mulberry32((this.seed * 7919) ^ 0xabcdef);
     this.brain = new Brain(this.seed);
-    this.t = DAY * (6.5 / 24);                         // empieza por la manana
+    this.t = DAY * (9 / 24);                         // empieza por la manana
     this.needs = { hambre: 0.3, sueno: 0.2, vicio: 0.3, aburr: 0.3 };
     this.money = 40; this.health = 1; this.drunk = 0;
     this.habit = {}; for (const a of ACT_NAMES) this.habit[a] = 0;
