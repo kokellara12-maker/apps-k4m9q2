@@ -33,6 +33,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .tg.on::after{left:calc(100% - 3px);transform:translateX(-100%);background:hsl(var(--k),95%,75%)}
 .ky{width:100%;height:100%;border-radius:14px;background:linear-gradient(#1d2a40,#0f1726);border:1px solid rgba(255,255,255,.14);box-shadow:0 5px 0 #070b14,0 6px 8px rgba(0,0,0,.5);transition:transform .07s,box-shadow .07s}
 .ky.on{transform:translateY(4px);box-shadow:0 1px 0 #070b14;background:linear-gradient(hsl(var(--k),80%,45%),hsl(var(--k),80%,30%));border-color:hsl(var(--k),90%,65%)}
+.pad{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:74px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--a);font-size:13px;touch-action:none}
+.pad b{font-size:15px}.pad small{color:#9bb;display:block}.pad .n{font-size:22px;font-weight:700;color:var(--a);min-width:38px;text-align:right}
+.pad input[switch]{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:auto;-webkit-appearance:auto;touch-action:none}
+.pad.vis input[switch]{opacity:1;position:static;width:auto;height:auto}
 .sw{position:fixed;left:-300px;top:0;opacity:0;pointer-events:none}
 #ht{position:fixed;inset:0;z-index:2;pointer-events:none}
 .hl{position:fixed;display:block;touch-action:none;pointer-events:auto}
@@ -340,8 +344,38 @@ init(){
 },
 pd(){},pm(){},pu(){},draw(){}};
 
+
+/* 11 · PRUEBA (diagnóstico: qué método vibra en TU iPhone) */
+const diag={name:'Prueba',ic:'🧪',dom:true,hint:'Prueba cada casilla y dime cuáles vibran',
+init(){
+  const el=document.getElementById('sw');el.innerHTML='';
+  el.style.gridTemplateColumns='minmax(0,1fr)';el.style.gridAutoRows='auto';el.style.alignContent='start';
+  const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1];
+  const info=document.createElement('div');info.style.cssText='font-size:12px;color:#9bb;padding:2px 4px';
+  info.textContent='v253 · '+(NB?'app':canVib?'Android':'iPhone')+(v?' iOS '+v.replace(/_/g,'.'):'')+' · modo '+(NATIVE?'interruptor':'otro');
+  el.appendChild(info);
+  const mk=(t,sub,vis)=>{const d=document.createElement('div');d.className='pad'+(vis?' vis':'');d.innerHTML=`<div><b>${t}</b><small>${sub}</small></div><div class="n">0</div>`;el.appendChild(d);return d};
+  const cnt=d=>{const n=d.querySelector('.n');n.textContent=+n.textContent+1};
+  // A: toque simple sobre un switch real invisible
+  const A=mk('A · TOCA','toque simple');const ia=document.createElement('input');ia.type='checkbox';ia.setAttribute('switch','');A.appendChild(ia);ia.addEventListener('click',()=>cnt(A));
+  // B: arrastre con salto (técnica haptick)
+  const B=mk('B · ARRASTRA','el interruptor salta bajo el dedo');const ib=document.createElement('input');ib.type='checkbox';ib.setAttribute('switch','');B.appendChild(ib);
+  let tm=0;ib.addEventListener('pointerdown',()=>{DR.inp=ib;drBegin()});
+  ib.addEventListener('click',e=>e.stopPropagation());
+  B.addEventListener('pointermove',()=>{const t=performance.now();if(DR.inp===ib&&DR.active&&t-tm>70){tm=t;drReq(1);cnt(B)}});
+  // C: interruptor nativo grande y visible: arrastra la bolita
+  const C=mk('C · DESLIZA LA BOLITA','interruptor visible',true);const ic=document.createElement('input');ic.type='checkbox';ic.setAttribute('switch','');ic.style.transform='scale(1.8)';ic.style.marginRight='18px';C.insertBefore(ic,C.querySelector('.n'));ic.addEventListener('change',()=>cnt(C));
+  // D: clic por código (solo iOS antiguo)
+  const D=mk('D · CLIC POR CÓDIGO','solo iOS 17.4–26.4');D.addEventListener('pointerdown',()=>{cnt(D);lab.click();setTimeout(()=>lab.click(),90);setTimeout(()=>lab.click(),180)});
+  // E: fila de interruptores visibles
+  const E=mk('E · DESLIZA POR LA FILA','varios interruptores',true);const row=document.createElement('div');row.style.cssText='display:flex;gap:2px';
+  for(let i=0;i<6;i++){const x=document.createElement('input');x.type='checkbox';x.setAttribute('switch','');x.style.transform='scale(.8)';x.addEventListener('change',()=>cnt(E));row.appendChild(x)}
+  E.insertBefore(row,E.querySelector('.n'));
+},
+pd(){},pm(){},pu(){},draw(){}};
+
 /* ---------- gestor ---------- */
-const MODES=[orb,cons,cells,bub,wheel,rip,spin,clk,sand,swm];
+const MODES=[orb,cons,cells,bub,wheel,rip,spin,clk,sand,swm,diag];
 let cur=MODES[clamp(S.mode|0,0,MODES.length-1)];
 const bar=document.getElementById('bar'),nm=document.getElementById('nm'),hint=document.getElementById('hint'),swEl=document.getElementById('sw'),toast=document.getElementById('toast');
 MODES.forEach((m,i)=>{const b=document.createElement('div');b.className='m';b.textContent=m.ic;b.onclick=()=>setMode(i);bar.appendChild(b)});
@@ -372,7 +406,7 @@ ht.addEventListener('pointerdown',e=>{if(act.size)return;act.set(e.pointerId,1);
 ht.addEventListener('pointermove',e=>{if(act.has(e.pointerId))cur.pm(...P(e))});
 ht.addEventListener('pointerup',up);ht.addEventListener('pointercancel',up);
 document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+if(!NATIVE)document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // en iPhone cancelar touchmove apaga el seguimiento del interruptor
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(cur&&cur.init){bg(1);cur.init();buildLabels()}}
