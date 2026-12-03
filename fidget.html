@@ -86,11 +86,12 @@ const HM={tick:[[6],[0]],soft:[[10],[0]],med:[[18],[0]],heavy:[[34],[0,45]],pop:
 function hap(k='tick'){
   if(!S.hap)return;
   const p=HM[k]||HM.tick;
-  try{if(canVib)navigator.vibrate(p[0]);else p[1].forEach(d=>d?setTimeout(iosTick,d):iosTick())}catch(e){}
+  try{if(NB)NB.postMessage(typeof k==='string'?k:'tick');else if(canVib)navigator.vibrate(p[0]);else p[1].forEach(d=>d?setTimeout(iosTick,d):iosTick())}catch(e){}
 }
-const NATIVE=!canVib; // iPhone: la vibración solo sale si el dedo toca de verdad un <input switch>
-const hapMode=()=>canVib?'Android · vibración nativa':(isIOS?'iPhone: vibra al tocar (al soltar el dedo)':'este navegador no vibra');
-const ht=document.getElementById('ht');
+const NB=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.haptic)||null; // dentro de la app de iPhone: háptico nativo
+const NATIVE=!canVib&&!NB; // iPhone: la vibración solo sale si el dedo toca de verdad un <input switch>
+const hapMode=()=>NB?'App iPhone · háptico nativo, vibra todo':canVib?'Android · vibración nativa':(isIOS?'iPhone: vibra al tocar (al soltar el dedo)':'este navegador no vibra');
+const ht=document.getElementById('ht');if(NB){const h=document.querySelector('a.btn');if(h)h.style.visibility='hidden'}
 function mkLabel(x,y,w,h,round){const l=document.createElement('label');l.className='hl';
   l.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${round?'50%':'0'}`;
   const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);ht.appendChild(l);return l}

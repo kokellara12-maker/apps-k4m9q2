@@ -1,0 +1,15 @@
+name: Fidget iPhone (.ipa)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios-fidget/**','fidget.html']
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./ios-fidget/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fidget-ipa
+          path: build/Fidget.ipa
