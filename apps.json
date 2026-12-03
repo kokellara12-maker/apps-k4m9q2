@@ -2,14 +2,14 @@
  "apps": [
   {
    "nombre": "Fidget",
-   "desc": "Fidgets táctiles con vibración para tu móvil: orbe con muescas, constelación, celdas que se encienden, burbujas, ruleta de clics y ondas. Silencioso y relajante.",
+   "desc": "10 fidgets táctiles con vibración: orbe, constelación, celdas, pop-it, ruleta, ondas, spinner, clicker, arena e interruptores. Cambia de color. Funciona en Android y en iPhone.",
    "href": "fidget.html",
    "icono": "🔵",
    "color": "#5ad2ff",
    "cat": "relax",
    "img": "img/fidget.webp",
    "sub": "háptico",
-   "tags": "fidget haptico vibracion antiestres relajar tocar burbujas ruleta calma tiktok pantalla"
+   "tags": "fidget haptico vibracion antiestres relajar tocar burbujas ruleta calma tiktok pantalla spinner pop it interruptores arena clicker"
   },
   {
    "nombre": "La Mosca",
