@@ -86,18 +86,37 @@ const HM={tick:[[6],[0]],soft:[[10],[0]],med:[[18],[0]],heavy:[[34],[0,45]],pop:
 function hap(k='tick'){
   if(!S.hap)return;
   const p=HM[k]||HM.tick;
-  try{if(NB)NB.postMessage(typeof k==='string'?k:'tick');else if(canVib)navigator.vibrate(p[0]);else p[1].forEach(d=>d?setTimeout(iosTick,d):iosTick())}catch(e){}
+  try{if(NB)NB.postMessage(typeof k==='string'?k:'tick');else if(canVib)navigator.vibrate(p[0]);else if(DR.inp&&DR.active)drReq(p[1].length);else p[1].forEach(d=>d?setTimeout(iosTick,d):iosTick())}catch(e){}
 }
 const NB=(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.haptic)||null; // dentro de la app de iPhone: háptico nativo
 const NATIVE=!canVib&&!NB; // iPhone: la vibración solo sale si el dedo toca de verdad un <input switch>
-const hapMode=()=>NB?'App iPhone · háptico nativo, vibra todo':canVib?'Android · vibración nativa':(isIOS?'iPhone: vibra al tocar (al soltar el dedo)':'este navegador no vibra');
+const hapMode=()=>NB?'App iPhone · háptico nativo, vibra todo':canVib?'Android · vibración nativa':(isIOS?'iPhone · háptico por interruptor (toca y arrastra)':'este navegador no vibra');
 const ht=document.getElementById('ht');if(NB){const h=document.querySelector('a.btn');if(h)h.style.visibility='hidden'}
 function mkLabel(x,y,w,h,round){const l=document.createElement('label');l.className='hl';
   l.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${round?'50%':'0'}`;
   const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);ht.appendChild(l);return l}
+/* Arrastre háptico en iPhone: un <input switch> invisible a pantalla completa bajo el dedo.
+   Safari sigue el toque sobre el interruptor; si lo movemos al otro lado del dedo, el siguiente
+   movimiento lo voltea y suena un tic (técnica de la librería haptick). */
+const DR={inp:null,active:false,on:false,armed:0,q:0,mv:1e9,parked:false};
+function drTx(v){DR.inp.style.transform=v}
+function drBegin(){DR.active=true;DR.on=DR.inp.checked;DR.armed=performance.now()+260;DR.q=0;DR.mv=1e9;DR.parked=false;drTx('')}
+function drEnd(){DR.active=false;DR.q=0;if(DR.inp)drTx('')}
+function drPlace(){drTx(`translateX(${!DR.on?-10000:10000}px)`);DR.on=!DR.on;DR.parked=true;DR.mv=0}
+function drRelease(now){if(DR.q===0||now<DR.armed||DR.mv<2)return false;DR.q--;drPlace();return true}
+function drMove(){if(!DR.active)return;const now=performance.now();DR.mv++;if(drRelease(now))return;if(DR.parked||now<DR.armed)return;drTx(`translateX(${!DR.on?10000:-10000}px)`);DR.parked=true}
+function drReq(n){DR.q=n>1?Math.min(4,n):Math.max(DR.q,1);drRelease(performance.now())}
+if(NATIVE){
+  addEventListener('pointermove',drMove,{capture:true,passive:true});
+  addEventListener('pointerup',drEnd,{capture:true});addEventListener('pointercancel',drEnd,{capture:true});
+}
 function buildLabels(){
-  ht.innerHTML='';if(!NATIVE||cur.dom)return;
-  if(cur.labels)cur.labels();else mkLabel(0,0,W,H,false);
+  ht.innerHTML='';DR.inp=null;drEnd();if(!NATIVE||cur.dom)return;
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.setAttribute('aria-hidden','true');i.tabIndex=-1;
+  i.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;appearance:auto;-webkit-appearance:auto;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent';
+  i.addEventListener('pointerdown',drBegin);
+  i.addEventListener('click',e=>e.stopPropagation());
+  ht.appendChild(i);DR.inp=i;
 }
 
 let AC=null;
@@ -191,9 +210,8 @@ const bub={name:'Pop-it',ic:'🫧',hint:'Revienta las burbujas · deslizar revie
 init(){const r=Math.min(W/9.5,46);this.r=r;this.b=[];const dx=r*2.12,dy=r*2.06;
   const cols=Math.floor((W-6)/dx),rows=Math.floor((H-190)/dy);const ox=(W-(cols-1)*dx)/2,oy=(H-(rows-1)*dy)/2+8;
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)this.b.push({x:ox+x*dx,y:oy+y*dy,pop:0,t:0,dh:(y*28+x*9)%140-70});this.rs=0},
-labels(){const d=this.r*1.9;for(const b of this.b){b.l=mkLabel(b.x-d/2,b.y-d/2,d,d,true);if(b.pop)b.l.style.pointerEvents='none'}},
-hit(x,y){let any=false;for(const b of this.b)if(!b.pop&&Math.hypot(b.x-x,b.y-y)<this.r*.95){b.pop=1;b.t=1;any=true;if(b.l){const L=b.l;setTimeout(()=>{if(b.pop)L.style.pointerEvents='none'},450)}hap('pop');tone(170+Math.random()*140,.06,.09,'triangle');pop()}
-  if(any&&!this.rs&&this.b.every(b=>b.pop)){this.rs=1;setTimeout(()=>{hap('ok');this.b.forEach((b,i)=>setTimeout(()=>{b.pop=0;b.t=-1;if(b.l)b.l.style.pointerEvents='auto';if(i%6==0)hap('tick')},i*14));setTimeout(()=>this.rs=0,this.b.length*14+200)},600)}},
+hit(x,y){let any=false;for(const b of this.b)if(!b.pop&&Math.hypot(b.x-x,b.y-y)<this.r*.95){b.pop=1;b.t=1;any=true;hap('pop');tone(170+Math.random()*140,.06,.09,'triangle');pop()}
+  if(any&&!this.rs&&this.b.every(b=>b.pop)){this.rs=1;setTimeout(()=>{hap('ok');this.b.forEach((b,i)=>setTimeout(()=>{b.pop=0;b.t=-1;if(i%6==0)hap('tick')},i*14));setTimeout(()=>this.rs=0,this.b.length*14+200)},600)}},
 pd(x,y){this.hit(x,y)},pm(x,y){this.hit(x,y)},pu(){},
 draw(){bg(1);
   for(const b of this.b){b.t*=.88;const r=this.r;
@@ -262,7 +280,6 @@ draw(){bg(.3);
 /* 8 · CLICKER */
 const clk={name:'Clicker',ic:'🔘',hint:'Pulsa el botón: golpe al bajar y clic al soltar',
 init(){this.cx=W/2;this.cy=H*.45;this.R=Math.min(W,H)*.27;this.p=0;this.target=0;this.cnt=0;this.rings=[];this.t0=0},
-labels(){const d=this.R*2.3;mkLabel(this.cx-d/2,this.cy+14-d/2,d,d,true)},
 pd(x,y){if(Math.hypot(x-this.cx,y-this.cy)>this.R*1.15)return;this.target=1;this.cnt++;hap('thud');tone(150,.08,.12,'square');pop();this.rings.push({t:0});this.t0=performance.now()},
 pu(){if(this.target){this.target=0;hap('click');tone(900,.03,.06,'square')}},pm(){},
 draw(){bg(.35);
@@ -351,7 +368,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCaptur
 cv.addEventListener('pointermove',e=>{if(act.has(e.pointerId))cur.pm(...P(e))});
 const up=e=>{if(act.delete(e.pointerId))cur.pu()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-ht.addEventListener('pointerdown',e=>{e.preventDefault();if(act.size)return;act.set(e.pointerId,1);cur.pd(...P(e))});
+ht.addEventListener('pointerdown',e=>{if(act.size)return;act.set(e.pointerId,1);cur.pd(...P(e))});
 ht.addEventListener('pointermove',e=>{if(act.has(e.pointerId))cur.pm(...P(e))});
 ht.addEventListener('pointerup',up);ht.addEventListener('pointercancel',up);
 document.addEventListener('contextmenu',e=>e.preventDefault());
