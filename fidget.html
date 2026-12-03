@@ -34,11 +34,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 .ky{width:100%;height:100%;border-radius:14px;background:linear-gradient(#1d2a40,#0f1726);border:1px solid rgba(255,255,255,.14);box-shadow:0 5px 0 #070b14,0 6px 8px rgba(0,0,0,.5);transition:transform .07s,box-shadow .07s}
 .ky.on{transform:translateY(4px);box-shadow:0 1px 0 #070b14;background:linear-gradient(hsl(var(--k),80%,45%),hsl(var(--k),80%,30%));border-color:hsl(var(--k),90%,65%)}
 .sw{position:fixed;left:-300px;top:0;opacity:0;pointer-events:none}
+#ht{position:fixed;inset:0;z-index:2;pointer-events:none}
+.hl{position:fixed;display:block;touch-action:none;pointer-events:auto}
+.hl input,.tg input,.ky input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;left:0;top:0}
+.tg,.ky{display:block}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="sw"></div>
+<div id="ht"></div>
 <div class="top">
   <a class="btn" href="index.html" aria-label="Inicio">🏠</a>
   <div class="grp"><div class="btn" id="bt">🎨</div><div class="btn" id="bh">📳</div><div class="btn" id="bs">🔈</div></div>
@@ -83,7 +88,16 @@ function hap(k='tick'){
   const p=HM[k]||HM.tick;
   try{if(canVib)navigator.vibrate(p[0]);else p[1].forEach(d=>d?setTimeout(iosTick,d):iosTick())}catch(e){}
 }
-const hapMode=()=>canVib?'Android · vibración nativa':(isIOS?'iPhone · modo interruptor (iOS 17.4+)':'este navegador no vibra');
+const NATIVE=!canVib; // iPhone: la vibración solo sale si el dedo toca de verdad un <input switch>
+const hapMode=()=>canVib?'Android · vibración nativa':(isIOS?'iPhone: vibra al tocar (al soltar el dedo)':'este navegador no vibra');
+const ht=document.getElementById('ht');
+function mkLabel(x,y,w,h,round){const l=document.createElement('label');l.className='hl';
+  l.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${round?'50%':'0'}`;
+  const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);ht.appendChild(l);return l}
+function buildLabels(){
+  ht.innerHTML='';if(!NATIVE||cur.dom)return;
+  if(cur.labels)cur.labels();else mkLabel(0,0,W,H,false);
+}
 
 let AC=null;
 function tone(f,d=.05,g=.05,type='sine'){
@@ -176,8 +190,9 @@ const bub={name:'Pop-it',ic:'🫧',hint:'Revienta las burbujas · deslizar revie
 init(){const r=Math.min(W/9.5,46);this.r=r;this.b=[];const dx=r*2.12,dy=r*2.06;
   const cols=Math.floor((W-6)/dx),rows=Math.floor((H-190)/dy);const ox=(W-(cols-1)*dx)/2,oy=(H-(rows-1)*dy)/2+8;
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)this.b.push({x:ox+x*dx,y:oy+y*dy,pop:0,t:0,dh:(y*28+x*9)%140-70});this.rs=0},
-hit(x,y){let any=false;for(const b of this.b)if(!b.pop&&Math.hypot(b.x-x,b.y-y)<this.r*.95){b.pop=1;b.t=1;any=true;hap('pop');tone(170+Math.random()*140,.06,.09,'triangle');pop()}
-  if(any&&!this.rs&&this.b.every(b=>b.pop)){this.rs=1;setTimeout(()=>{hap('ok');this.b.forEach((b,i)=>setTimeout(()=>{b.pop=0;b.t=-1;if(i%6==0)hap('tick')},i*14));setTimeout(()=>this.rs=0,this.b.length*14+200)},600)}},
+labels(){const d=this.r*1.9;for(const b of this.b){b.l=mkLabel(b.x-d/2,b.y-d/2,d,d,true);if(b.pop)b.l.style.pointerEvents='none'}},
+hit(x,y){let any=false;for(const b of this.b)if(!b.pop&&Math.hypot(b.x-x,b.y-y)<this.r*.95){b.pop=1;b.t=1;any=true;if(b.l){const L=b.l;setTimeout(()=>{if(b.pop)L.style.pointerEvents='none'},450)}hap('pop');tone(170+Math.random()*140,.06,.09,'triangle');pop()}
+  if(any&&!this.rs&&this.b.every(b=>b.pop)){this.rs=1;setTimeout(()=>{hap('ok');this.b.forEach((b,i)=>setTimeout(()=>{b.pop=0;b.t=-1;if(b.l)b.l.style.pointerEvents='auto';if(i%6==0)hap('tick')},i*14));setTimeout(()=>this.rs=0,this.b.length*14+200)},600)}},
 pd(x,y){this.hit(x,y)},pm(x,y){this.hit(x,y)},pu(){},
 draw(){bg(1);
   for(const b of this.b){b.t*=.88;const r=this.r;
@@ -246,6 +261,7 @@ draw(){bg(.3);
 /* 8 · CLICKER */
 const clk={name:'Clicker',ic:'🔘',hint:'Pulsa el botón: golpe al bajar y clic al soltar',
 init(){this.cx=W/2;this.cy=H*.45;this.R=Math.min(W,H)*.27;this.p=0;this.target=0;this.cnt=0;this.rings=[];this.t0=0},
+labels(){const d=this.R*2.3;mkLabel(this.cx-d/2,this.cy+14-d/2,d,d,true)},
 pd(x,y){if(Math.hypot(x-this.cx,y-this.cy)>this.R*1.15)return;this.target=1;this.cnt++;hap('thud');tone(150,.08,.12,'square');pop();this.rings.push({t:0});this.t0=performance.now()},
 pu(){if(this.target){this.target=0;hap('click');tone(900,.03,.06,'square')}},pm(){},
 draw(){bg(.35);
@@ -292,7 +308,7 @@ init(){
   el.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;el.style.gridAutoRows='48px';
   this.items=[];
   for(let i=0;i<cols*rows;i++){
-    const d=document.createElement('div'),key=(i%3===1);d.className=key?'ky':'tg';
+    const d=document.createElement(NATIVE?'label':'div'),key=(i%3===1);d.className=key?'ky':'tg';if(NATIVE){const inp=document.createElement('input');inp.type='checkbox';inp.setAttribute('switch','');d.appendChild(inp)}
     d.style.setProperty('--k',(HU+(i*23)%120-60+360)%360);d.dataset.i=i;el.appendChild(d);this.items.push({d,on:false,key});
   }
   const flip=it=>{it.on=!it.on;it.d.classList.toggle('on',it.on);
@@ -320,12 +336,12 @@ function setMode(i){
   clearTimeout(setMode.t);setMode.t=setTimeout(()=>hint.style.opacity=0,4200);
   document.getElementById('cnt').textContent='';
   swEl.classList.toggle('on',!!cur.dom);cv.style.pointerEvents=cur.dom?'none':'auto';
-  bg(1);cur.init();hap('med');
+  bg(1);cur.init();buildLabels();hap('med');
 }
 function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),2800)}
 const bt=document.getElementById('bt'),bh=document.getElementById('bh'),bs=document.getElementById('bs');
 function ui(){bh.classList.toggle('off',!S.hap);bs.classList.toggle('off',!S.snd);bs.textContent=S.snd?'🔊':'🔈';applyHue()}
-bt.onclick=()=>{S.hue=(S.hue+1)%HUES.length;HU=HUES[S.hue];save();ui();bg(1);cur.init();hap('soft')};
+bt.onclick=()=>{S.hue=(S.hue+1)%HUES.length;HU=HUES[S.hue];save();ui();bg(1);cur.init();buildLabels();hap('soft')};
 bh.onclick=()=>{S.hap=!S.hap;save();ui();if(S.hap){hap('ok');say('📳 Vibración activada · '+hapMode())}else say('Vibración apagada')};
 bs.onclick=()=>{S.snd=!S.snd;save();ui();tone(600,.1);say(S.snd?'Sonido activado':'Sonido apagado')};
 
@@ -334,11 +350,14 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCaptur
 cv.addEventListener('pointermove',e=>{if(act.has(e.pointerId))cur.pm(...P(e))});
 const up=e=>{if(act.delete(e.pointerId))cur.pu()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ht.addEventListener('pointerdown',e=>{e.preventDefault();if(act.size)return;act.set(e.pointerId,1);cur.pd(...P(e))});
+ht.addEventListener('pointermove',e=>{if(act.has(e.pointerId))cur.pm(...P(e))});
+ht.addEventListener('pointerup',up);ht.addEventListener('pointercancel',up);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(cur&&cur.init){bg(1);cur.init()}}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(cur&&cur.init){bg(1);cur.init();buildLabels()}}
 function loop(){if(!cur.dom)cur.draw();requestAnimationFrame(loop)}
 let sv=0;setInterval(()=>{if(S.pops!==sv){sv=S.pops;save()}},4000);
 addEventListener('resize',resize);
