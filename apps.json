@@ -1,6 +1,17 @@
 {
  "apps": [
   {
+   "nombre": "Cuerpo Total",
+   "desc": "Todo el cuerpo humano en 3D, de la molécula al organismo: 276 fichas separadas con modelo 3D girable (organismo, sistemas, órganos, tejidos, células, orgánulos, moléculas, átomos y partículas). Busca, guarda favoritos y haz el viaje al interior del cuerpo.",
+   "href": "cuerpototal.html",
+   "icono": "🧬",
+   "color": "#ff6b9d",
+   "cat": "explorar",
+   "img": "img/cuerpototal.webp",
+   "sub": "3D",
+   "tags": "cuerpo humano anatomia 3d molecula atomo celula organulo tejido organo sistema adn proteina neurona corazon cerebro biologia escala viaje interior atlas"
+  },
+  {
    "nombre": "Fidget",
    "desc": "10 fidgets táctiles con vibración: orbe, constelación, celdas, pop-it, ruleta, ondas, spinner, clicker, arena e interruptores. Cambia de color. Funciona en Android y en iPhone.",
    "href": "fidget.html",

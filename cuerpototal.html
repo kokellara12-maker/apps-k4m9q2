@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head><script src="mute.js"></script><script src="progress.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>Cuerpo Total</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070b14;--card:#101828;--line:#1f2b42;--tx:#e8eefb;--mut:#8da0c0;--acc:#5ad2ff}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:max(10px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.top a,.top button{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--tx);font-size:18px;text-decoration:none;cursor:pointer}
+h1{font-size:19px;margin:0;flex:1;letter-spacing:.04em}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;outline:none;margin-bottom:12px}
+.search:focus{border-color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;border:1px solid var(--acc);background:linear-gradient(135deg,rgba(90,210,255,.2),rgba(150,100,255,.2));color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:14px}
+.lv{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:9px;cursor:pointer;position:relative;overflow:hidden}
+.lv:active{transform:scale(.99)}
+.lv .e{font-size:30px;width:44px;text-align:center}
+.lv b{display:block;font-size:16px}.lv small{color:var(--mut);display:block;font-size:12.5px;line-height:1.35}
+.lv .n{margin-left:auto;text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}.lv .n i{display:block;font-style:normal;color:var(--tx);font-size:18px;font-weight:700}
+.lv::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.card{padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:84px}
+.card:active{transform:scale(.98)}
+.card .e{font-size:24px}.card b{font-size:14px;line-height:1.25}.card small{color:var(--mut);font-size:11.5px}
+.gh{margin:16px 2px 8px;color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.viz{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#050810;margin-bottom:12px}
+.viz{height:min(54vh,460px)}
+.viz canvas{display:block;width:100%;height:100%;touch-action:none}
+.viz .cap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#cfe0f0;text-shadow:0 1px 4px #000;pointer-events:none;padding:0 12px}
+.viz .hint{position:absolute;left:10px;top:8px;font-size:11px;color:#9bb;background:rgba(0,0,0,.4);padding:3px 8px;border-radius:10px;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;margin:0 6px 7px 0;cursor:pointer;color:var(--tx)}
+.chip:active{border-color:var(--acc)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#071018;background:var(--c)}
+h2{font-size:22px;margin:6px 0 6px}
+h3{font-size:12px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px}
+p{margin:6px 0 10px}
+.facts{display:grid;grid-template-columns:1fr;gap:6px}
+.fact{display:flex;justify-content:space-between;gap:14px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.fact span{color:var(--mut);flex:0 0 42%}.fact b{text-align:right;font-weight:600}
+.ladder{display:flex;gap:4px;margin:10px 0 4px}
+.ladder i{flex:1;height:8px;border-radius:4px;background:var(--line);cursor:pointer}
+.ladder i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.nav{display:flex;gap:8px;margin-top:14px}
+.nav button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:14px;cursor:pointer}
+.tour{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9;background:rgba(10,16,30,.94);border:1px solid var(--acc);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(8px)}
+.tour .bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.tour .bar i{display:block;height:100%;background:var(--acc);width:0}
+.tour button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.src{color:var(--mut);font-size:11.5px;margin-top:22px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="cuerpototal-data1.js"></script>
+<script src="cuerpototal-data2.js"></script>
+<script src="cuerpototal-data3.js"></script>
+<script src="cuerpototal-viz.js"></script>
+<script src="three.min.js"></script><script src="v3d.js"></script>
+<script src="cuerpototal-body.js"></script><script src="ct3-core.js"></script><script src="ct3-body.js"></script><script src="ct3-micro.js"></script><script src="ct3-mol.js"></script>
+<script>
+(()=>{
+const LV=CT.LV,LC={o:'#ffd166',s:'#ff7b9c',g:'#ff6b6b',t:'#c39bd3',c:'#5ad2ff',r:'#7dff9b',m:'#ffb454',a:'#7aa7ff',p:'#e0aaff'};
+const ITEMS=[...CT.D1,...CT.D2,...CT.D3].map(a=>({id:a[0],lv:a[1],n:a[2],e:a[3],t:a[4],f:a[5]?a[5].split(';').map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]}):[],in:a[6]?a[6].split(','):[],loc:a[7],viz:a[8]}));
+const BY={};ITEMS.forEach(i=>{BY[i.id]=i;i.has=[]});ITEMS.forEach(i=>i.in.forEach(p=>BY[p]&&BY[p].has.push(i.id)));
+const LVB={};LV.forEach(l=>LVB[l.id]=l);const LIDX=LV.map(l=>l.id);
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let FAV=[];try{FAV=JSON.parse(localStorage.getItem('ct_fav')||'[]')}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('ct_fav',JSON.stringify(FAV))}catch(e){}};
+const TOUR=['cuerpo','s_car','corazon','t_mus_card','cardiomiocito','mitocondria','atp','a_P','p_proton','p_quark_u'];
+let tour=-1,tourT=0,raf=0,cur=null;
+const go=h=>{location.hash=h};
+
+function render(){
+  if(VZ){try{VZ.dispose()}catch(e){}VZ=null}const h=decodeURIComponent(location.hash.slice(1))||'home',[k,v]=[h.split('/')[0],h.split('/').slice(1).join('/')];
+  window.scrollTo(0,0);
+  if(k==='i'&&BY[v])return item(BY[v]);
+  if(k==='l'&&LVB[v])return list(LVB[v]);
+  if(k==='q')return home(v);
+  if(k==='fav')return favs();
+  return home('');
+}
+function top(title,back){return `<div class="top"><a href="${back?'#'+back:'index.html'}" aria-label="Volver">${back?'←':'🏠'}</a><h1>${esc(title)}</h1><button id="srch" aria-label="Buscar">🔎</button></div>`}
+function bindTop(){const s=document.getElementById('srch');if(s)s.onclick=()=>{go('q/');setTimeout(()=>{const i=document.getElementById('q');i&&i.focus()},50)}}
+function results(q){const nq=norm(q);if(!nq)return[];return ITEMS.map(i=>{const n=norm(i.n),t=norm(i.t);let s=0;if(n===nq)s=100;else if(n.startsWith(nq))s=80;else if(n.includes(nq))s=60;else if(t.includes(nq))s=20;else if(i.f.some(f=>norm(f[0]+' '+f[1]).includes(nq)))s=10;return{i,s}}).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,60).map(x=>x.i)}
+function cardHTML(i,small){return `<div class="card" data-id="${i.id}" style="border-left:3px solid ${LC[i.lv]}"><span class="e">${i.e}</span><b>${esc(i.n)}</b><small>${esc(small||LVB[i.lv].n)}</small></div>`}
+function bindCards(){app.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>go('i/'+el.dataset.id));app.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>go('l/'+el.dataset.l))}
+
+function home(q){
+  const counts={};ITEMS.forEach(i=>counts[i.lv]=(counts[i.lv]||0)+1);
+  let h=top('Cuerpo Total')+`<p class="sub">De los átomos al organismo entero: ${ITEMS.length} fichas separadas en 9 escalas. Cada cosa tiene su dibujo, sus datos y sus enlaces.</p>
+  <input class="search" id="q" placeholder="Busca: corazón, ADN, mitocondria, hierro…" value="${esc(q)}" autocomplete="off">`;
+  if(q){const r=results(q);h+=r.length?`<div class="grid">${r.map(i=>cardHTML(i)).join('')}</div>`:'<p class="sub">Nada encontrado. Prueba con otra palabra.</p>'}
+  else{h+=`<button class="btn" id="tour">▶ Viaje al interior del cuerpo</button>`;
+    if(FAV.length)h+=`<div class="lv" data-fav="1" style="--c:#ffd166"><span class="e">⭐</span><div><b>Favoritos</b><small>Lo que has guardado</small></div><div class="n"><i>${FAV.length}</i></div></div>`;
+    h+=LV.map(l=>`<div class="lv" data-l="${l.id}" style="--c:${LC[l.id]}"><span class="e">${l.e}</span><div><b>${l.n}</b><small>${l.d}</small><small>Tamaño típico: ${l.s}</small></div><div class="n"><i>${counts[l.id]||0}</i>fichas</div></div>`).join('');
+    h+=`<p class="src">Los datos son cifras medias de adulto o rangos habituales en libros de texto de anatomía, fisiología y biología celular; varían entre personas. Los dibujos son esquemas hechos con código para entender la forma, no imágenes reales ni a escala exacta. Esto es una herramienta para aprender, no sirve para diagnosticar nada.</p>`}
+  app.innerHTML=h;bindTop();bindCards();
+  const qi=document.getElementById('q');qi.oninput=()=>{history.replaceState(null,'','#q/'+encodeURIComponent(qi.value));renderResultsOnly(qi.value)};
+  const t=document.getElementById('tour');if(t)t.onclick=startTour;
+  const f=app.querySelector('[data-fav]');if(f)f.onclick=()=>go('fav');
+}
+function renderResultsOnly(q){const pos=document.getElementById('q').selectionStart;home(q);const i=document.getElementById('q');i.focus();i.setSelectionRange(pos,pos)}
+function favs(){app.innerHTML=top('Favoritos','home')+(FAV.length?`<div class="grid">${FAV.filter(id=>BY[id]).map(id=>cardHTML(BY[id])).join('')}</div>`:'<p class="sub">Aún no hay favoritos. Pulsa ☆ en una ficha.</p>');bindTop();bindCards()}
+
+function list(l){
+  const items=ITEMS.filter(i=>i.lv===l.id);let h=top(l.n,'home')+`<p class="sub">${l.d} · tamaño típico ${l.s} · ${items.length} fichas</p><input class="search" id="lf" placeholder="Filtrar en ${l.n.toLowerCase()}…" autocomplete="off"><div id="lst"></div>`;
+  app.innerHTML=h;bindTop();
+  const draw=q=>{const nq=norm(q);const sel=items.filter(i=>!nq||norm(i.n).includes(nq)||norm(i.t).includes(nq));let out='';
+    if(l.id==='g'){const groups={};sel.forEach(i=>{const g=i.in.find(p=>BY[p]&&BY[p].lv==='s')||'otros';(groups[g]=groups[g]||[]).push(i)});Object.keys(groups).forEach(g=>{out+=`<div class="gh">${g==='otros'?'Otros':esc(BY[g].n)}</div><div class="grid">${groups[g].map(i=>cardHTML(i,'')).join('')}</div>`})}
+    else if(l.id==='m'){const G=[['Agua, gases y energía',x=>['agua','oxigeno','co2','no','glucosa','glucogeno','atp','nadh'].includes(x.id)],['Ácidos nucleicos',x=>['adn','arnm','arnt','arnr','nucleotido'].includes(x.id)],['Proteínas',x=>['aminoacido','proteina','hemoglobina','colageno','queratina','actina_m','miosina','insulina','anticuerpo','albumina','enzimas','adn_pol','melanina'].includes(x.id)],['Lípidos y vitaminas',x=>['fosfolipido','colesterol','trigliceridos','acidos_grasos','vit_c','vit_d','vit_b12','vit_a'].includes(x.id)],['Hormonas y neurotransmisores',x=>['adrenalina','cortisol','testosterona','estradiol','tiroxina','melatonina','oxitocina','dopamina','serotonina','acetilcolina','gaba','glutamato','histamina'].includes(x.id)],['Desechos, ácidos e iones',x=>['urea','lactato','bilirrubina','hcl','na_ion','k_ion','ca_ion','cl_ion','bicarbonato','hidrogeno_ion'].includes(x.id)]];
+      const used=new Set();G.forEach(([n,fn])=>{const s=sel.filter(fn);s.forEach(x=>used.add(x.id));if(s.length)out+=`<div class="gh">${n}</div><div class="grid">${s.map(i=>cardHTML(i,'')).join('')}</div>`});const rest=sel.filter(x=>!used.has(x.id));if(rest.length)out+=`<div class="gh">Otras</div><div class="grid">${rest.map(i=>cardHTML(i,'')).join('')}</div>`}
+    else out=`<div class="grid">${sel.map(i=>cardHTML(i,'')).join('')}</div>`;
+    document.getElementById('lst').innerHTML=out||'<p class="sub">Nada coincide.</p>';bindCards()};
+  draw('');document.getElementById('lf').oninput=e=>draw(e.target.value);
+}
+
+function item(it){
+  const l=LVB[it.lv],c=LC[it.lv];cur=it;
+  const par=it.in.filter(p=>BY[p]),ch=it.has.map(x=>BY[x]);
+  const same=ITEMS.filter(x=>x.lv===it.lv),ix=same.indexOf(it);
+  const chips=a=>a.map(x=>`<span class="chip" data-id="${x.id}" style="border-color:${LC[x.lv]}55">${x.e} ${esc(x.n)} <small style="color:var(--mut)">${LVB[x.lv].n}</small></span>`).join('');
+  const is3=/^(mol_|atom:|part:)/.test(it.viz||'')&&!['mol_comp'].includes(it.viz)||it.viz==='mol_comp';
+  app.innerHTML=top(l.n,'l/'+l.id)+`
+  <div class="viz" style="--c:${c}"><div class="hint">3D · arrastra para girar · pellizca para acercar</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" style="--c:${c}">${l.e} ${l.n}</span><span class="sub" style="margin:0">tamaño típico ${l.s}</span><button class="chip" id="fav" style="margin:0 0 0 auto">${FAV.includes(it.id)?'⭐ Guardado':'☆ Guardar'}</button></div>
+  <h2>${it.e} ${esc(it.n)}</h2>
+  <div class="ladder" style="--c:${c}">${LIDX.map(x=>`<i data-l="${x}" class="${x===it.lv?'on':''}" style="${x===it.lv?'':''}" title="${LVB[x].n}"></i>`).join('')}</div>
+  <p>${esc(it.t)}</p>
+  ${it.f.length?`<h3>Datos</h3><div class="facts">${it.f.map(f=>`<div class="fact"><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div>`:''}
+  ${par.length?`<h3>⬆ Forma parte de (escala mayor)</h3>${chips(par.map(x=>BY[x]))}`:''}
+  ${ch.length?`<h3>⬇ Contiene o está hecho de (escala menor)</h3>${chips(ch)}`:''}
+  <div class="nav"><button id="pv">← ${same[ix-1]?esc(same[ix-1].n):'Anterior'}</button><button id="nx">${same[ix+1]?esc(same[ix+1].n):'Siguiente'} →</button></div>`;
+  bindTop();bindCards();
+  document.getElementById('fav').onclick=e=>{const k=FAV.indexOf(it.id);k>=0?FAV.splice(k,1):FAV.push(it.id);saveFav();e.target.textContent=FAV.includes(it.id)?'⭐ Guardado':'☆ Guardar'};
+  document.getElementById('pv').onclick=()=>same[ix-1]&&go('i/'+same[ix-1].id);document.getElementById('nx').onclick=()=>same[ix+1]&&go('i/'+same[ix+1].id);
+  startViz(it);
+  if(tour>=0)tourBar();
+}
+function drawFor(c,W,H,t,it,st){
+  const V=CTViz,k=it.viz||'';
+  c.clearRect(0,0,W,H);
+  if(k==='sil'){V.bgCell(c,W,H,[10,16,30]);return V.drawBody(c,W,H,t,st,it,ITEMS)}
+  if(k.startsWith('tis_')&&V.T[k])return V.T[k](c,W,H,t,it);
+  if(k.startsWith('cel_')&&V.CE[k])return V.CE[k](c,W,H,t,it);
+  if(k.startsWith('org_')&&V.OR[k])return V.OR[k](c,W,H,t,it);
+  if(k.startsWith('mol_')){V.bgCell(c,W,H,[10,14,28]);return V.drawMolecule(c,W,H,t,it,st)}
+  if(k.startsWith('atom:')){V.bgCell(c,W,H,[8,10,24]);return V.drawAtom(c,W,H,t,st,it)}
+  if(k.startsWith('part:')){V.bgCell(c,W,H,[8,8,20]);return V.drawPart(c,W,H,t,st,it)}
+  V.bgCell(c,W,H);c.fillStyle='#fff';c.font='40px system-ui';c.textAlign='center';c.fillText(it.e,W/2,H/2)
+}
+let VZ=null;
+function startViz(it){
+  if(VZ){try{VZ.dispose()}catch(e){}VZ=null}
+  const host=document.querySelector('.viz');if(!host)return;
+  try{VZ=CT3.mount(host,it,ITEMS)}catch(e){console.error(it.id,e);host.insertAdjacentHTML('beforeend','<div class="cap">No se pudo iniciar el 3D en este dispositivo</div>')}
+}
+/* viaje de escala */
+function startTour(){tour=0;tourStep()}
+function tourStep(){if(tour<0)return;if(tour>=TOUR.length){stopTour();return}tourT=performance.now();go('i/'+TOUR[tour])}
+function tourBar(){document.querySelectorAll('.tour').forEach(x=>x.remove());const d=document.createElement('div');d.className='tour';d.innerHTML=`<span>🔬 ${tour+1}/${TOUR.length}</span><div class="bar"><i id="tb"></i></div><button id="tp">⏭</button><button id="ts">✕</button>`;document.body.appendChild(d);
+  d.querySelector('#ts').onclick=stopTour;d.querySelector('#tp').onclick=()=>{tour++;tourStep()};
+  const dur=5200,my=tour;const tick=()=>{if(tour!==my)return;const p=(performance.now()-tourT)/dur;const b=document.getElementById('tb');if(b)b.style.width=Math.min(100,p*100)+'%';if(p>=1){tour++;tourStep()}else requestAnimationFrame(tick)};tick()}
+function stopTour(){tour=-1;document.querySelectorAll('.tour').forEach(x=>x.remove())}
+window.addEventListener('hashchange',()=>{const h=location.hash;if(tour>=0&&!/^#i\//.test(h))stopTour();render()});
+render();
+window.__ct={ITEMS,BY,go,render,drawFor};
+})();
+</script>
+</body>
+</html>

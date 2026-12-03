@@ -1,12 +1,13 @@
 // Mis Apps: modo offline.
 // Cambia el número de versión si quieres forzar una recarga completa.
-const CORE = 'mis-juegos-core-v253';
+const CORE = 'mis-juegos-core-v254';
 const RUN = 'mis-juegos-run-v3';
 const HEAVY_CACHE = 'mis-juegos-heavy-v1';
 const PRECACHE = [
   './',
   './index.html','./mute.js','./progress.js',
   './apps.json',
+  './cuerpototal.html','./cuerpototal-data1.js','./cuerpototal-data2.js','./cuerpototal-data3.js','./cuerpototal-viz.js','./cuerpototal-body.js','./ct3-core.js','./ct3-body.js','./ct3-micro.js','./ct3-mol.js','./img/cuerpototal.webp',
   './fidget.html','./img/fidget.webp','./mosca.html','./mosca.js','./cerebro.js','./img/mosca.webp',
   './contrasenas.html',
   './cardputer.html','./img/cardputer.webp',
