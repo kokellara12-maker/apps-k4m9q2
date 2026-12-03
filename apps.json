@@ -1,6 +1,17 @@
 {
  "apps": [
   {
+   "nombre": "Fidget",
+   "desc": "Fidgets táctiles con vibración para tu móvil: orbe con muescas, constelación, celdas que se encienden, burbujas, ruleta de clics y ondas. Silencioso y relajante.",
+   "href": "fidget.html",
+   "icono": "🔵",
+   "color": "#5ad2ff",
+   "cat": "relax",
+   "img": "img/fidget.webp",
+   "sub": "háptico",
+   "tags": "fidget haptico vibracion antiestres relajar tocar burbujas ruleta calma tiktok pantalla"
+  },
+  {
    "nombre": "La Mosca",
    "desc": "Una mosca viva en una ciudad 3D con día y noche, lluvia y coches. Un cerebro de 1.013 neuronas simuladas la mueve: duerme, trabaja, fuma, bebe y le pasan accidentes, sin horario. Échale comida, manotazos o lluvia. Su vida sigue aunque cierres.",
    "href": "mosca.html",
